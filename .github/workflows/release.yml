@@ -1,0 +1,42 @@
+name: Release
+
+# Runs when a release is published on GitHub. Its tag has to be the version in module.json, such as 0.1.0.
+# Nothing is attached unless every check passes.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: The tag is the version, and the changelog knows it
+        run: |
+          version=$(jq -r .version module.json)
+          test "${TAG#v}" = "$version"
+          grep -q "^## $version$" CHANGELOG.md
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - name: Say where Foundry finds this version and the next ones
+        run: |
+          pages="https://github.com/$GITHUB_REPOSITORY/releases"
+          jq --arg m "$pages/latest/download/module.json" --arg d "$pages/download/$TAG/arc-ui.zip" \
+            '. + { manifest: $m, download: $d }' module.json > with-links.json
+          mv with-links.json module.json
+      - name: The zip holds one folder, to be put into Data/modules as it is
+        run: |
+          mkdir arc-ui
+          cp -r module.json LICENSE README.md CHANGELOG.md assets docs scripts styles arc-ui
+          zip -r arc-ui.zip arc-ui
+      - run: gh release upload "$TAG" module.json arc-ui.zip --clobber

@@ -1,0 +1,2035 @@
+/* Colours come from the theme: scripts/themes.mjs. Sizes, corners, shadows and times are ARC's: --arc-text, -round, -lift, -quick. */
+.arc-ui {
+  --panel: color-mix(in srgb, var(--sb-bg) var(--sb-solid), transparent);
+  --slot: color-mix(in srgb, var(--sb-bg) 80%, var(--sb-text) 8%);
+  --line: color-mix(in srgb, var(--sb-border) 70%, transparent);
+  --soft: color-mix(in srgb, var(--sb-text) 9%, transparent);
+  --lit: color-mix(in srgb, var(--sb-accent) 28%, var(--sb-bg));
+  position: fixed;
+  z-index: 90;
+  box-sizing: border-box;
+  color: var(--sb-text);
+  font-size: var(--arc-text-s);
+}
+.arc-ui *,
+.arc-ui *::before {
+  box-sizing: border-box;
+}
+.arc-ui[hidden],
+.arc-ui [hidden] {
+  display: none !important;
+}
+.arc-ui button {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--arc-round-m);
+  background: var(--soft);
+  box-shadow: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: 1.2;
+  text-shadow: none;
+  /* Not the colours: Foundry fades those, and a change of theme got stuck halfway. */
+  transition: transform var(--arc-quick) var(--arc-ease);
+  cursor: pointer;
+}
+/* A button gives way under the mouse; a small one has to give more to be seen. */
+.arc-ui button:active:not(:disabled, [aria-disabled="true"]) {
+  transform: scale(0.96);
+}
+#arc-bar
+  :is(.slot, .gem, .pip, .effect, .common button, .side button, .tune button):active:not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  transform: scale(0.9);
+}
+/* Foundry keeps the mouse off what is inside a button. These answer for themselves: which hand, the arrows, a tooltip. */
+.arc-ui button > :is([data-hand], .ammo, [data-tooltip]) {
+  pointer-events: auto;
+}
+.arc-ui button:hover {
+  border-color: var(--sb-accent);
+}
+.arc-ui button:focus-visible,
+.arc-ui input:focus-visible {
+  outline: 2px solid var(--sb-accent);
+  outline-offset: 1px;
+}
+.arc-ui button:disabled {
+  cursor: not-allowed;
+}
+.arc-ui [aria-pressed="true"] {
+  border-color: var(--sb-accent);
+  background: var(--lit);
+}
+.arc-ui img {
+  border: 0;
+}
+/* The bar */
+body.arc-bar-hides-hotbar #hotbar {
+  display: none !important;
+}
+#arc-bar {
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+#arc-bar .body {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  padding: 10px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--arc-round-l);
+  background: var(--panel);
+  box-shadow: var(--arc-lift-2), var(--arc-edge);
+}
+#arc-bar .effect {
+  width: 28px;
+  height: 28px;
+  padding: 1px;
+  border-color: var(--line);
+  background: var(--panel);
+}
+#arc-bar .effect img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#arc-bar .effect.held {
+  border: 2px solid var(--sb-accent);
+}
+#arc-bar .who {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  width: 84px;
+}
+#arc-bar .who .face {
+  flex: 1;
+  min-height: 78px;
+  padding: 0;
+  border: 2px solid var(--sb-border);
+  border-radius: var(--arc-round-m);
+  overflow: hidden;
+}
+#arc-bar .who .face img {
+  position: absolute;
+  display: block;
+  width: 80px;
+  height: calc(100% - 28px);
+  object-fit: cover;
+  object-position: top;
+}
+#arc-bar .who .death {
+  position: absolute;
+  inset: 22px 6px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 6px;
+  border-color: var(--sb-hp);
+  background: rgb(0 0 0 / 0.8);
+  color: #fff;
+}
+#arc-bar .death span i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 2px;
+  border: 1px solid #aaa;
+  border-radius: 50%;
+}
+#arc-bar .death i.good {
+  background: #58c065;
+}
+#arc-bar .death i.bad {
+  background: #e0473c;
+}
+#arc-bar .hp {
+  position: relative;
+  height: 22px;
+  padding: 0;
+  border-color: var(--line);
+  border-radius: var(--arc-round-s);
+  background: rgb(0 0 0 / 0.65);
+  overflow: hidden;
+}
+/* A bar of life: it goes down at once, and what was lost stays behind it for a moment. Only drawn smaller, never laid out again. */
+.arc-ui :is(.lost, .left, .temp) {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--at));
+  transform-origin: left;
+}
+.arc-ui .left {
+  background: var(--sb-hp);
+  transition: transform var(--arc-calm) var(--arc-ease);
+}
+.arc-ui .lost {
+  background: color-mix(in srgb, var(--sb-hp) 35%, #ffd9b0);
+  transition: transform var(--arc-slow) ease-in-out var(--arc-slow);
+}
+#arc-bar .blood {
+  display: none;
+}
+#arc-bar .hp b {
+  position: relative;
+  color: #fff;
+  font-size: var(--arc-text-xs);
+  text-shadow: 0 1px 2px #000;
+}
+#arc-bar .hp em {
+  color: #8fd0ff;
+  font-style: normal;
+}
+#arc-bar .sets {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  align-self: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--rows) * 50px + 6px);
+  padding: 4px;
+}
+#arc-bar .sets:empty {
+  display: none;
+}
+#arc-bar .sets button {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#arc-bar .sets button > span {
+  position: relative;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--arc-round-s);
+  background: #0005;
+  overflow: hidden;
+}
+#arc-bar .hands > span {
+  width: 50px;
+  height: 50px;
+}
+#arc-bar .sets button:hover > span,
+#arc-bar .sets .over > span,
+#arc-bar .sets span.aiming {
+  border-color: var(--sb-accent);
+}
+#arc-bar .sets span.aiming {
+  box-shadow: 0 0 6px var(--sb-accent);
+}
+#arc-bar .sets img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* A magic weapon */
+#arc-bar .sets u {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a06cf0;
+  box-shadow: 0 0 6px #a06cf0;
+  transform: translateX(-50%);
+}
+/* A weapon for two hands is in the other one too. */
+#arc-bar .sets .second img {
+  filter: grayscale(1) brightness(0.45);
+}
+#arc-bar .sets em {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: var(--arc-round-s);
+  background: #c8323c;
+  color: #fff;
+  font-size: var(--arc-text-xs);
+  font-style: normal;
+  font-weight: bold;
+  line-height: 15px;
+}
+#arc-bar .sets .arms {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  font-size: var(--arc-text-xs);
+  opacity: 0.7;
+}
+#arc-bar .sets .arms:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+#arc-bar .racks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+  justify-content: center;
+  max-width: 116px;
+}
+/* More than two away: the small gear needs its corner. */
+#arc-bar .racks:has(> :nth-child(2)) {
+  padding-top: 18px;
+}
+#arc-bar .rack > span {
+  width: 24px;
+  height: 24px;
+}
+#arc-bar .rack :is(u, em) {
+  display: none;
+}
+#arc-bar .in-hand {
+  position: relative;
+}
+#arc-bar .sets .swap {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--sb-bg);
+  font-size: var(--arc-text-xs);
+}
+#arc-bar .main {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 330px;
+}
+/* Above the deck: what is left in the middle, what is on the creature to the right */
+#arc-bar .crown {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: end;
+  padding-bottom: 6px;
+  pointer-events: none;
+}
+#arc-bar .crown > * {
+  pointer-events: auto;
+}
+#arc-bar .vital {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+}
+#arc-bar .vital:empty {
+  visibility: hidden;
+}
+#arc-bar .effects {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 3;
+  gap: 3px;
+  justify-content: flex-end;
+}
+/* Fades while the mouse is away and nobody waits for it. Not on a touch screen: there the mouse is always away. */
+@media (hover: hover) {
+  #arc-bar {
+    transition: opacity var(--arc-quick);
+  }
+  #arc-bar:not(:hover, :focus-within, .needed, :has(.rod.held, .over)) {
+    opacity: var(--rest, 1);
+    transition: opacity var(--arc-slow) var(--arc-slow);
+  }
+  /* What it opened is still open. */
+  body:has(#arc-pop) #arc-bar {
+    opacity: 1 !important;
+  }
+}
+#arc-bar .deck {
+  display: flex;
+  gap: 5px;
+}
+#arc-bar .deck.whole > :not(.slots) {
+  display: none;
+}
+#arc-bar.folded :is(.main, .sets) {
+  display: none;
+}
+#arc-bar .top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+}
+#arc-bar nav button i {
+  margin-right: 5px;
+  color: var(--sb-accent);
+  font-size: 0.85em;
+}
+#arc-bar nav,
+#arc-bar .levels,
+#arc-bar .turn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+#arc-bar .levels:empty {
+  display: none;
+}
+#arc-bar .levels button {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 3px 7px;
+  font-size: var(--arc-text-xs);
+}
+#arc-bar .levels i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  border: 1px solid var(--sb-accent);
+  transform: rotate(45deg);
+}
+#arc-bar .levels i.on {
+  background: var(--sb-accent);
+}
+#arc-bar .levels .pact i {
+  border-radius: 50%;
+}
+#arc-bar .find {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+  align-items: center;
+  min-width: 80px;
+  opacity: 0.8;
+}
+#arc-bar .find input {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--arc-round-m);
+  background: var(--soft);
+  color: inherit;
+}
+#arc-bar .find input::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+#arc-bar .pip {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  background: none;
+  font-size: var(--arc-text-l);
+}
+#arc-bar .pip[aria-pressed="true"] {
+  background: var(--lit);
+}
+.arc-ui .action {
+  --kind: #57b956;
+}
+.arc-ui .bonus {
+  --kind: #e8942c;
+}
+.arc-ui .reaction {
+  --kind: #b479e6;
+}
+#arc-bar .pip {
+  color: var(--kind);
+}
+#arc-bar .pip.spent {
+  color: color-mix(in srgb, var(--sb-text) 48%, var(--sb-bg));
+}
+#arc-bar .turn .count {
+  margin-left: 4px;
+  white-space: nowrap;
+}
+#arc-bar :is(.slots, .goods, .common) {
+  display: grid;
+  flex: none;
+  grid-template-rows: repeat(var(--rows), 46px);
+  grid-auto-columns: 46px;
+  gap: 4px;
+  align-content: start;
+  width: calc(var(--main) * 50px - 4px);
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+#arc-bar .goods {
+  width: calc(var(--items) * 50px - 4px);
+}
+#arc-bar .common {
+  grid-auto-flow: column;
+  width: calc(var(--common) * 50px - 4px);
+}
+#arc-bar.bare :is(.common, [data-rod="common"]) {
+  display: none;
+}
+/* As wide as the three parts and their bars. */
+#arc-bar .whole .slots {
+  justify-content: safe center;
+  width: calc(var(--columns) * 50px + 26px);
+}
+/* A red bar that was let go slides to the nearest column. */
+#arc-bar.settling :is(.slots, .goods, .common) {
+  transition: width var(--arc-quick) ease-out;
+}
+/* The red bars */
+#arc-bar .rod {
+  position: relative;
+  flex: none;
+  width: 9px;
+  border-radius: var(--arc-round-s);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--sb-hp) 55%, #000),
+    color-mix(in srgb, var(--sb-hp) 88%, #f33) 50%,
+    color-mix(in srgb, var(--sb-hp) 55%, #000)
+  );
+  cursor: ew-resize;
+  touch-action: none;
+}
+/* Easier to grab than it is wide. */
+#arc-bar .rod::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+}
+#arc-bar .rod:is(:hover, :focus-visible, .held) {
+  outline: 0;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--sb-hp) 70%, #f44);
+  filter: brightness(1.35);
+}
+#arc-bar .slots p {
+  grid-column: 1 / span 6;
+  margin: 8px;
+  opacity: 0.75;
+}
+#arc-bar .slot {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--arc-round-m);
+  background: var(--slot);
+  overflow: hidden;
+}
+#arc-bar .slot.empty {
+  border-style: dashed;
+  opacity: 0.45;
+}
+#arc-bar .slot.gone {
+  opacity: 0.8;
+}
+#arc-bar .slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#arc-bar .slot:hover:not(.empty),
+#arc-bar .over {
+  border-color: var(--sb-accent);
+  opacity: 1;
+}
+#arc-bar .slot.aiming {
+  border-color: var(--sb-accent);
+  box-shadow: inset 0 0 0 2px var(--sb-accent);
+}
+/* Not usable: still easy to recognise. Without colour there is none left; only dimmed, it is not for now. */
+#arc-bar .slot img {
+  transition:
+    opacity var(--arc-calm),
+    filter var(--arc-calm);
+}
+#arc-bar .slot.off img {
+  filter: grayscale(1) brightness(0.68);
+}
+#arc-bar .slot.late img {
+  opacity: 0.6;
+}
+#arc-bar .slot .badge,
+#arc-bar .slot .level,
+#arc-bar .slot .higher,
+#arc-bar .slot .focus {
+  position: absolute;
+  padding: 0 3px;
+  border-radius: var(--arc-round-s);
+  background: rgb(0 0 0 / 0.82);
+  color: #fff;
+  font-size: var(--arc-text-s);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+}
+#arc-bar .slot .badge {
+  top: 1px;
+  right: 1px;
+}
+/* What the weapon shoots. A click on it changes it. */
+#arc-bar .slot .ammo {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 0 3px 0 1px;
+  border-radius: var(--arc-round-s);
+  background: rgb(0 0 0 / 0.82);
+  color: #fff;
+  font-size: var(--arc-text-s);
+  font-weight: bold;
+  line-height: 16px;
+}
+#arc-bar .slot .ammo img {
+  width: 15px;
+  height: 15px;
+}
+#arc-bar .slot .ammo:hover {
+  background: var(--sb-accent);
+  color: #000;
+}
+#arc-bar .slot .ammo.out {
+  color: #ff9d8f;
+}
+#arc-bar .slot .level {
+  right: 1px;
+  bottom: 3px;
+  color: #a9ccff;
+}
+#arc-bar .slot .focus {
+  top: 1px;
+  left: 1px;
+  color: #ffd27a;
+}
+/* It takes a higher slot too. Below the number of uses, when there is one. */
+#arc-bar .slot .higher {
+  top: 1px;
+  right: 1px;
+  color: #9be3a4;
+}
+#arc-bar .slot .higher.under {
+  top: 17px;
+}
+#arc-bar .slot .cost {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--kind);
+}
+#arc-bar .common button {
+  width: 46px;
+  padding: 0;
+  border-color: var(--line);
+  color: color-mix(in srgb, var(--sb-text) 78%, var(--sb-bg));
+  font-size: var(--arc-text-2xl);
+}
+#arc-bar .common button.late {
+  color: color-mix(in srgb, var(--sb-text) 45%, var(--sb-bg));
+}
+#arc-bar .common button.aiming {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
+  box-shadow: inset 0 0 0 2px var(--sb-accent);
+}
+#arc-bar .common button:hover {
+  color: var(--sb-text);
+}
+/* Round, on the rim of the portrait */
+#arc-bar .who .gem {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--sb-accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sb-bg) 82%, #000);
+  color: color-mix(in srgb, var(--sb-text) 65%, var(--sb-bg));
+  font-size: var(--arc-text-xs);
+}
+#arc-bar .who .more {
+  top: 4px;
+  right: 4px;
+  color: var(--sb-accent);
+}
+#arc-bar .who .star {
+  top: 4px;
+  left: 4px;
+}
+#arc-bar .who .spare {
+  right: 4px;
+  bottom: 26px;
+}
+#arc-bar .who .gem[aria-pressed="true"] {
+  background: var(--lit);
+  color: var(--sb-accent);
+}
+#arc-bar .who .spare[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--sb-hp) 75%, #000);
+  color: #fff;
+}
+#arc-bar :is(.side, .tune) {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+}
+#arc-bar .tune {
+  align-self: flex-start;
+  height: calc(var(--rows) * 50px + 10px);
+}
+#arc-bar.folded .tune {
+  align-self: center;
+}
+#arc-bar :is(.side, .tune) button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-color: var(--line);
+  border-radius: 50%;
+  font-size: var(--arc-text-xs);
+}
+#arc-bar .tune button:disabled {
+  opacity: 0.55;
+}
+#arc-bar :is(.common, .side, .tune) button:hover:not(:disabled) {
+  border-color: var(--sb-accent);
+}
+#arc-bar .end > span {
+  display: block;
+}
+#arc-bar .end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#arc-bar .end small {
+  white-space: nowrap;
+  display: block;
+  margin-top: 4px;
+  font-size: var(--arc-text-xs);
+}
+#arc-bar .finish {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+#arc-bar .finish:empty {
+  display: none;
+}
+/* A number for the browser: so the ring can run down instead of jumping. */
+@property --left {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+#arc-bar .end {
+  position: relative;
+  transition:
+    --left var(--arc-calm) var(--arc-ease),
+    transform var(--arc-quick) var(--arc-ease);
+  width: 88px;
+  height: 88px;
+  padding: 12px;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(var(--lit) 0 62%, transparent 63%),
+    conic-gradient(var(--sb-accent) var(--left, 100%), var(--line) 0);
+  font-weight: bold;
+}
+#arc-bar .end:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+#arc-bar .end:disabled {
+  background: radial-gradient(var(--sb-bg) 0 62%, transparent 63%), var(--line);
+  font-size: var(--arc-text-xs);
+  font-weight: normal;
+  opacity: 0.75;
+}
+#arc-bar .alert {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-radius: var(--arc-round-m);
+  background: #7a2020;
+  color: #fff;
+}
+#arc-bar .alert button {
+  border-color: #ffd778;
+  font-weight: bold;
+}
+
+/* Nothing left this turn */
+#arc-bar .end.idle {
+  animation: arc-idle 1.6s ease-in-out infinite alternate;
+}
+@keyframes arc-idle {
+  to {
+    filter: brightness(1.3) drop-shadow(0 0 9px var(--sb-accent));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arc-bar .end.idle {
+    animation: none;
+    filter: brightness(1.25);
+  }
+}
+
+/* What opens from the bar */
+#arc-pop {
+  /* It lies above the bar: a shade lighter. */
+  --panel: color-mix(in srgb, color-mix(in srgb, var(--sb-text) 6%, var(--sb-bg)) 97%, transparent);
+  z-index: 210;
+  min-width: 170px;
+  max-width: min(560px, calc(100vw - 16px));
+  max-height: 70vh;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--arc-round-m);
+  background: var(--panel);
+  box-shadow: var(--arc-lift-3), var(--arc-edge);
+}
+#arc-pop h4 {
+  margin: 0 0 8px;
+  color: var(--sb-accent);
+  font-size: var(--arc-text-m);
+  font-weight: bold;
+}
+#arc-pop p {
+  margin: 0 0 8px;
+}
+#arc-pop .list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#arc-pop .list button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-start;
+}
+#arc-pop .list img {
+  width: 24px;
+  height: 24px;
+}
+#arc-pop .list i {
+  width: 18px;
+  color: var(--sb-accent);
+}
+#arc-pop .list small {
+  margin-left: auto;
+  padding-left: 14px;
+  font-variant-numeric: tabular-nums;
+}
+#arc-pop .quiver [aria-pressed="true"] {
+  border-color: var(--sb-accent);
+}
+#arc-pop .quiver button:disabled {
+  opacity: 0.45;
+}
+#arc-pop .slots-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#arc-pop .slots-row button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+  padding: 6px;
+  border-color: var(--line);
+}
+#arc-pop .slots-row span {
+  display: flex;
+  gap: 2px;
+  min-height: 8px;
+  margin: 4px 0;
+}
+#arc-pop .slots-row span i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #6fa8e8;
+  border-radius: var(--arc-round-s);
+}
+#arc-pop .slots-row i.on {
+  background: linear-gradient(135deg, #a9d2ff, #3b7fd0);
+}
+#arc-pop .slots-row .pact i {
+  border-color: #c07be0;
+}
+#arc-pop .slots-row .pact i.on {
+  background: linear-gradient(135deg, #e3b6f7, #8a3fb0);
+}
+#arc-pop .slots-row button:disabled {
+  opacity: 0.45;
+}
+#arc-pop.drawer {
+  animation: arc-drawer var(--arc-quick) ease-out;
+}
+@keyframes arc-drawer {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+#arc-pop .slots-row b {
+  color: var(--sb-accent);
+  font-size: var(--arc-text-l);
+}
+#arc-pop .dice {
+  display: flex;
+  gap: 14px;
+}
+#arc-pop table {
+  width: auto;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+#arc-pop table :is(thead, tr, tbody) {
+  background: none;
+  color: inherit;
+  text-shadow: none;
+}
+#arc-pop table :is(th, td) {
+  padding: 2px 4px;
+  text-align: center;
+}
+#arc-pop table button {
+  width: 54px;
+}
+#arc-pop table button i {
+  margin-left: 4px;
+  font-size: var(--arc-text-xs);
+}
+#arc-pop .skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 6px;
+}
+#arc-pop .skills button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 6px;
+}
+#arc-pop .skills i {
+  width: 14px;
+  color: var(--sb-accent);
+  font-size: var(--arc-text-xs);
+}
+#arc-pop .skills span {
+  flex: 1;
+  text-align: left;
+}
+#arc-pop footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+#arc-pop .conditions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+#arc-pop .conditions button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-align: left;
+}
+#arc-pop .conditions img {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+#arc-pop .health {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+#arc-pop .health input {
+  width: 64px;
+  background: var(--soft);
+  color: inherit;
+  text-align: center;
+}
+
+/* Portraits: the party and the turn order */
+.arc-ui .card {
+  position: relative;
+  padding: 0;
+  border: 2px solid var(--sb-border);
+  border-radius: var(--arc-round-m);
+  background: var(--sb-bg);
+  overflow: hidden;
+}
+.arc-ui .card .face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.arc-ui .card.bloodied {
+  box-shadow: inset 0 0 0 2px var(--sb-hp);
+}
+.arc-ui .card.bloodied .face {
+  filter: sepia(0.5) hue-rotate(-40deg) saturate(1.8);
+}
+.arc-ui .card:is(.down, .defeated) .face {
+  filter: grayscale(1) brightness(0.5);
+}
+.arc-ui .card.away {
+  opacity: 0.55;
+}
+.arc-ui .life {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: rgb(0 0 0 / 0.75);
+}
+.arc-ui .life > .temp {
+  bottom: 50%;
+  background: #6bbcf2;
+  transition: transform var(--arc-calm) var(--arc-ease);
+}
+.arc-ui .marks {
+  position: absolute;
+  bottom: 8px;
+  left: 2px;
+  display: flex;
+  gap: 1px;
+}
+.arc-ui .marks img {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--arc-round-s);
+  background: rgb(0 0 0 / 0.7);
+}
+.arc-ui .cross {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  color: #ff5a4d;
+  text-shadow: 0 0 3px #000;
+}
+#arc-party {
+  top: 190px;
+  left: 110px;
+}
+#arc-party .cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#arc-party .card {
+  width: 64px;
+  height: 76px;
+}
+#arc-party .card .count {
+  position: absolute;
+  inset: auto 0 6px;
+  padding: 12px 0 1px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.85) 60%);
+  color: #fff;
+  font-size: var(--arc-text-s);
+  font-variant-numeric: tabular-nums;
+  line-height: 15px;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+/* The numbers keep the bottom; what is on it goes up. */
+#arc-party .card .marks {
+  top: 2px;
+  bottom: auto;
+}
+#arc-party .card.mine {
+  border-color: var(--sb-text);
+}
+#arc-party .card.turn {
+  border-color: var(--sb-accent);
+  box-shadow: 0 0 10px var(--sb-accent);
+}
+#arc-party .fate {
+  position: absolute;
+  inset: 24px 0 auto;
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+}
+#arc-party .fate b {
+  width: 20px;
+  border-radius: var(--arc-round-s);
+  background: #3f9a4c;
+  color: #fff;
+}
+#arc-party .fate .bad {
+  background: #c8453a;
+}
+#arc-strip {
+  top: 10px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: calc(100vw - 720px);
+  min-width: min(520px, 100vw - 20px);
+  padding: 6px 10px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--arc-round-l);
+  background: var(--panel);
+  box-shadow: var(--arc-lift-2), var(--arc-edge);
+  transform: translateX(-50%);
+}
+#arc-strip .round {
+  flex: none;
+  text-align: center;
+}
+#arc-strip .round :is(small, b) {
+  display: block;
+  line-height: 1.1;
+}
+#arc-strip .round b {
+  color: var(--sb-accent);
+  font-size: var(--arc-text-xl);
+}
+#arc-strip .order {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+  align-items: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#arc-strip .seat {
+  position: relative;
+  flex: none;
+}
+#arc-strip .card {
+  display: block;
+  width: 46px;
+  height: 58px;
+}
+/* The side it is on, or the player: a line around it, and a foot in the same colour. */
+#arc-strip .card.sided {
+  border-color: var(--side);
+}
+#arc-strip .card.sided::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--side);
+  box-shadow: 0 -1px 0 rgb(0 0 0 / 0.7);
+}
+#arc-strip .card.turn {
+  width: 58px;
+  height: 72px;
+  border: 3px solid var(--sb-accent);
+}
+#arc-strip .card.turn.sided::after {
+  height: 6px;
+}
+#arc-strip .hidden-one {
+  opacity: 0.55;
+}
+#arc-strip .card .count {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0 4px;
+  border-radius: 0 0 var(--arc-round-m);
+  background: rgb(0 0 0 / 0.82);
+  color: #fff;
+  font-size: var(--arc-text-s);
+  font-weight: bold;
+}
+#arc-strip .skull {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: var(--arc-text-xl);
+}
+#arc-strip .roll {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font-size: var(--arc-text-xl);
+}
+#arc-strip .again {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 46px;
+  border-inline: 1px solid var(--sb-accent);
+  color: var(--sb-accent);
+  font-weight: bold;
+}
+#arc-strip .tools {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+#arc-strip .tools:empty {
+  display: none;
+}
+/* ARC's own line for choosing targets goes under the turn order. */
+body.arc-strip-on #arc-banner {
+  top: 112px;
+}
+
+/* Many icons are white drawings: they need something dark behind them, in light themes too. */
+#arc-bar .slot:not(.empty),
+#arc-bar .effect,
+#arc-bar .who .face,
+#arc-bar .sets img,
+#arc-pop .conditions img,
+#arc-pop .list img,
+.arc-ui .card {
+  background: #2a2a2d;
+}
+#arc-bar .sets img,
+#arc-pop .conditions img {
+  border-radius: var(--arc-round-s);
+}
+/* Attacks left in the Attack action, on the button of the action */
+#arc-bar .pip {
+  position: relative;
+}
+#arc-bar .pip .swings {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  padding: 0 4px;
+  border-radius: var(--arc-round-m);
+  background: var(--sb-bg);
+  color: var(--sb-text);
+  font-size: var(--arc-text-xs);
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+/* Why it cannot be used now, on dnd5e's own card */
+.arc-against {
+  margin: 0 0 6px;
+  padding: 6px 10px 6px 24px;
+  border-left: 4px solid #c8453a;
+  background: rgb(200 69 58 / 0.22);
+  font-weight: bold;
+}
+/* Why the rules would not allow it now */
+#arc-pop .against {
+  max-width: 260px;
+  margin: 0 0 6px;
+  padding: 4px 8px 4px 22px;
+  border-left: 3px solid var(--sb-accent);
+  font-size: var(--arc-text-xs);
+}
+
+/* The window for a roll that somebody asks for */
+#arc-roll {
+  --goal: var(--sb-accent);
+  top: 50%;
+  left: 50%;
+  z-index: 230;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 18px 22px;
+  overflow-y: auto;
+  border: 2px solid color-mix(in srgb, var(--sb-accent) 65%, var(--sb-border));
+  border-radius: var(--arc-round-l);
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--goal) 26%, transparent), transparent 62%),
+    color-mix(in srgb, color-mix(in srgb, var(--sb-text) 6%, var(--sb-bg)) 97%, transparent);
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--sb-bg) 70%, #000),
+    var(--arc-lift-3);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+#arc-roll[data-tone="good"] {
+  --goal: #4cc061;
+}
+#arc-roll[data-tone="bad"] {
+  --goal: #e0473c;
+}
+#arc-roll .close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+}
+#arc-roll header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0 28px;
+  text-align: left;
+}
+#arc-roll header img {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--sb-border);
+  border-radius: 50%;
+  background: #2a2a2d;
+  object-fit: cover;
+  object-position: top;
+}
+#arc-roll h3 {
+  margin: 0;
+  border: 0;
+  color: var(--sb-text);
+  font-size: var(--arc-text-2xl);
+  line-height: 1.1;
+}
+#arc-roll .goal {
+  margin: 0;
+}
+#arc-roll .goal small {
+  display: block;
+}
+#arc-roll .goal b {
+  color: var(--sb-accent);
+  font-size: var(--arc-text-3xl);
+  line-height: 1;
+}
+#arc-roll .die {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 164px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#arc-roll .die svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.7));
+}
+#arc-roll .die .edge {
+  fill: color-mix(in srgb, var(--goal) 38%, #121214);
+  stroke: var(--goal);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+#arc-roll .die .facet {
+  fill: none;
+  stroke: color-mix(in srgb, var(--goal) 75%, transparent);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+#arc-roll .die b {
+  position: relative;
+  color: #fff;
+  font-size: var(--arc-text-3xl);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 6px #000;
+}
+#arc-roll .die:hover svg {
+  filter: drop-shadow(0 0 16px var(--goal));
+}
+#arc-roll[data-state="rolling"] .die svg {
+  animation: arc-tumble 0.9s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+#arc-roll[data-face="best"] .die svg {
+  filter: drop-shadow(0 0 22px #ffd76a);
+}
+#arc-roll[data-face="worst"] .die svg {
+  filter: grayscale(0.6) drop-shadow(0 0 14px #e0473c);
+}
+@keyframes arc-tumble {
+  from {
+    transform: rotate(-540deg) scale(0.7);
+  }
+  70% {
+    transform: rotate(20deg) scale(1.1);
+  }
+}
+#arc-roll .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+}
+#arc-roll .chips span {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--arc-round-l);
+  background: var(--soft);
+}
+#arc-roll .chips .advantage {
+  border-color: #4cc061;
+}
+#arc-roll .chips .disadvantage {
+  border-color: #e0473c;
+}
+#arc-roll .said {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0;
+}
+#arc-roll .said:empty {
+  display: none;
+}
+#arc-roll .said b {
+  font-size: var(--arc-text-3xl);
+  line-height: 1;
+}
+#arc-roll .said strong {
+  color: color-mix(in oklab, var(--goal) 70%, var(--sb-text));
+  font-size: var(--arc-text-2xl);
+}
+#arc-roll .extra {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#arc-roll .extra input {
+  width: 110px;
+  height: 28px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: inherit;
+}
+#arc-roll[data-state] :is(.extra, .chips) {
+  display: none;
+}
+#arc-roll footer {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+#arc-roll footer button {
+  min-width: 104px;
+  min-height: 34px;
+  border-color: var(--line);
+}
+#arc-roll footer :is(.leaning, [data-close]) {
+  border-color: var(--sb-accent);
+  background: var(--lit);
+  font-weight: bold;
+}
+#arc-roll[data-state="rolling"] footer {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #arc-roll[data-state="rolling"] .die svg {
+    animation: none;
+  }
+}
+#arc-pop .asking {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 300px;
+}
+#arc-pop .asking label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#arc-pop .asking :is(select, input) {
+  width: 100%;
+  background: var(--sb-bg);
+  color: inherit;
+}
+
+/* A few words under the mouse */
+#tooltip.arc-tip {
+  max-width: 320px;
+  padding: 8px 12px;
+  border: 1px solid #6e5a3a;
+  border-radius: var(--arc-round-s);
+  background: rgb(16 16 18 / 0.96);
+  color: #efe4cf;
+  text-align: left;
+}
+#tooltip.arc-tip :is(b, span, small) {
+  display: block;
+}
+#tooltip.arc-tip b {
+  font-size: var(--arc-text-l);
+}
+#tooltip.arc-tip small {
+  margin-top: 2px;
+  color: #b0b0b6;
+  font-style: italic;
+}
+#tooltip.arc-tip .arc-against {
+  margin: 4px 0;
+  padding: 3px 8px 3px 20px;
+  border-left-width: 3px;
+  font-weight: normal;
+}
+
+/* Foundry keeps the cursors of the whole interface, the map's too, in these properties. */
+body.arc-cursors {
+  --cursor-default:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2l18 11-7.500 1.800 4.500 8-3.600 2-4.500-8-5.400 5.400z' fill='%23f4f1e6' stroke='%23121214' stroke-width='1.700'/%3E%3C/svg%3E")
+      3 2,
+    default;
+  --cursor-default-down:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2l18 11-7.500 1.800 4.500 8-3.600 2-4.500-8-5.400 5.400z' fill='%23d9c27a' stroke='%23121214' stroke-width='1.700'/%3E%3C/svg%3E")
+      3 2,
+    default;
+  --cursor-pointer:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.500 4.200a2.200 2.200 0 0 1 4.400 0v9a2 2 0 0 1 3.900.4 2 2 0 0 1 3.800.8 2 2 0 0 1 3.700 1.300v5.800c0 4.500-3 7.500-7.500 7.500h-2.300c-2.600 0-4.500-1-6-3.200l-5-7.300a2 2 0 0 1 3-2.500l2 2z' fill='%23f4f1e6' stroke='%23121214' stroke-width='1.700'/%3E%3Cpath d='M13.900 13.200v4.300M17.800 13.600v4M21.600 14.400v3.500' fill='none' stroke='%23121214' stroke-width='1.100'/%3E%3C/svg%3E")
+      11 3,
+    pointer;
+  --cursor-pointer-down:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.500 4.200a2.200 2.200 0 0 1 4.400 0v9a2 2 0 0 1 3.900.4 2 2 0 0 1 3.800.8 2 2 0 0 1 3.700 1.300v5.800c0 4.500-3 7.500-7.500 7.500h-2.300c-2.600 0-4.500-1-6-3.200l-5-7.300a2 2 0 0 1 3-2.500l2 2z' fill='%23d9c27a' stroke='%23121214' stroke-width='1.700'/%3E%3Cpath d='M13.900 13.200v4.300M17.800 13.600v4M21.600 14.400v3.500' fill='none' stroke='%23121214' stroke-width='1.100'/%3E%3C/svg%3E")
+      11 3,
+    pointer;
+  --cursor-grab:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 16V7.500a2 2 0 0 1 4 0v-2a2 2 0 0 1 4 0v1a2 2 0 0 1 4 .500v2.500a2 2 0 0 1 4 0V20c0 5-3 8.500-8 8.500h-2c-3 0-5-1.200-6.500-3.500L4 19a2 2 0 0 1 3.200-2.400z' fill='%23f4f1e6' stroke='%23121214' stroke-width='1.700'/%3E%3Cpath d='M13 7.500v7M17 6v8.500M21 8v7' fill='none' stroke='%23121214' stroke-width='1.100'/%3E%3C/svg%3E")
+      16 16,
+    grab;
+  --cursor-grab-down:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18v-5a2 2 0 0 1 4-1 2 2 0 0 1 4-.300 2 2 0 0 1 4 .700 2 2 0 0 1 4 1.600v6c0 5-3 8.500-8 8.500h-2c-3 0-5-1.200-6-3.500L6.500 21a2 2 0 0 1 2.500-3z' fill='%23f4f1e6' stroke='%23121214' stroke-width='1.700'/%3E%3Cpath d='M13 12v3.500M17 11.700v3.800M21 12.400v3.500' fill='none' stroke='%23121214' stroke-width='1.100'/%3E%3C/svg%3E")
+      16 16,
+    grabbing;
+  cursor: var(--cursor-default);
+}
+body.arc-cursors :is(.arc-ui, #arc-menu, .arc-core, .arc-bar-settings) {
+  cursor: var(--cursor-default);
+}
+body.arc-cursors
+  :is(.arc-ui, #arc-menu, .arc-core, .arc-bar-settings)
+  :is(button:not(:disabled), select, label, summary, [role="option"], input[type="checkbox"], input[type="range"]) {
+  cursor: var(--cursor-pointer);
+}
+/* Cursors over the map. ARC says which one; without this it uses the ones of the system. */
+body.arc-cursors[data-arc-cursor="move"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 2l14 9-6 1.500 4 7-3 1.500-4-7-4 4.500z' fill='%23f4f4f5' stroke='%23121214' stroke-width='1.6'/%3E%3Cellipse cx='21' cy='20' rx='2.600' ry='4' transform='rotate(20 21 20)' fill='%237fdc8a' stroke='%23121214' stroke-width='1.400'/%3E%3Ccircle cx='19.4' cy='26' r='1.700' fill='%237fdc8a' stroke='%23121214' stroke-width='1.200'/%3E%3Cellipse cx='27' cy='24' rx='2.600' ry='4' transform='rotate(20 27 24)' fill='%237fdc8a' stroke='%23121214' stroke-width='1.400'/%3E%3Ccircle cx='25.4' cy='30' r='1.700' fill='%237fdc8a' stroke='%23121214' stroke-width='1.200'/%3E%3C/svg%3E")
+      3 2,
+    pointer !important;
+}
+body.arc-cursors[data-arc-cursor="melee"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3l5.500 1.500L22 18l-4 4L4.500 8.500z' fill='%23e9e9ee' stroke='%23121214' stroke-width='1.6'/%3E%3Cpath d='M7 7l11 11' fill='none' stroke='%23121214' stroke-width='3.4000000000000004'/%3E%3Cpath d='M7 7l11 11' fill='none' stroke='%23a4a4ad' stroke-width='0.8'/%3E%3Cpath d='M14.500 25L25 14.500' fill='none' stroke='%23121214' stroke-width='5.6'/%3E%3Cpath d='M14.500 25L25 14.500' fill='none' stroke='%23d8a040' stroke-width='3'/%3E%3Cpath d='M21.500 21.500l6 6' fill='none' stroke='%23121214' stroke-width='5.6'/%3E%3Cpath d='M21.500 21.500l6 6' fill='none' stroke='%239a6a3c' stroke-width='3'/%3E%3C/svg%3E")
+      3 3,
+    crosshair !important;
+}
+body.arc-cursors[data-arc-cursor="shoot"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 7a9 9 0 1 0 .01 0' fill='none' stroke='%23121214' stroke-width='4.800000000000001'/%3E%3Cpath d='M16 7a9 9 0 1 0 .01 0' fill='none' stroke='%23e8c36a' stroke-width='2.2'/%3E%3Cpath d='M16 2v7M16 23v7M2 16h7M23 16h7' fill='none' stroke='%23121214' stroke-width='4.6'/%3E%3Cpath d='M16 2v7M16 23v7M2 16h7M23 16h7' fill='none' stroke='%23f4f4f5' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='1.800' fill='%23e0584c'/%3E%3C/svg%3E")
+      16 16,
+    crosshair !important;
+}
+body.arc-cursors[data-arc-cursor="spell"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12l15 15' fill='none' stroke='%23121214' stroke-width='6'/%3E%3Cpath d='M12 12l15 15' fill='none' stroke='%23a987ff' stroke-width='3.4'/%3E%3Cpath d='M8 1l1.800 4.700L14.500 7.500 9.800 9.300 8 14 6.200 9.300 1.500 7.500 6.200 5.700z' fill='%23fff2b0' stroke='%23121214' stroke-width='1.6'/%3E%3Ccircle cx='19' cy='5' r='1.500' fill='%23fff2b0'/%3E%3Ccircle cx='4' cy='19' r='1.500' fill='%23fff2b0'/%3E%3C/svg%3E")
+      8 8,
+    crosshair !important;
+}
+body.arc-cursors[data-arc-cursor="aim"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 7a9 9 0 1 0 .01 0' fill='none' stroke='%23121214' stroke-width='4.6'/%3E%3Cpath d='M16 7a9 9 0 1 0 .01 0' fill='none' stroke='%23f4f4f5' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='1.800' fill='%23f4f4f5' stroke='%23121214'/%3E%3C/svg%3E")
+      16 16,
+    crosshair !important;
+}
+body.arc-cursors[data-arc-cursor="far"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23121214' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23a4a4ad' stroke-width='2.200' stroke-dasharray='5 4.400'/%3E%3Cpath d='M20 20l7 7M27 20l-7 7' fill='none' stroke='%23121214' stroke-width='5.2'/%3E%3Cpath d='M20 20l7 7M27 20l-7 7' fill='none' stroke='%23e0584c' stroke-width='2.6'/%3E%3C/svg%3E")
+      16 16,
+    not-allowed !important;
+}
+body.arc-cursors[data-arc-cursor="no"] #board {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 5a11 11 0 1 0 .01 0M8.500 8.500l15 15' fill='none' stroke='%23121214' stroke-width='5.800000000000001'/%3E%3Cpath d='M16 5a11 11 0 1 0 .01 0M8.500 8.500l15 15' fill='none' stroke='%23e0584c' stroke-width='3.2'/%3E%3C/svg%3E")
+      16 16,
+    not-allowed !important;
+}
+
+/* The painted icons of the common actions */
+#arc-bar .common .art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+#arc-bar .common button:has(.art) {
+  overflow: hidden;
+}
+#arc-bar .common .late .art {
+  filter: grayscale(0.8) brightness(0.65);
+}
+/* A torch or a lamp that burns */
+#arc-bar .slot.burning {
+  border-color: #ffab3d;
+  box-shadow:
+    inset 0 0 0 1px #ffab3d,
+    0 0 10px rgb(255 150 40 / 0.65);
+}
+#arc-bar .slot .flame {
+  position: absolute;
+  bottom: 3px;
+  left: 2px;
+  color: #ffb84d;
+  font-size: var(--arc-text-s);
+  text-shadow: 0 0 3px #000;
+}
+/* What a spell put in the hand */
+#arc-bar .sets .rack.lent > span,
+#arc-bar .sets .hands.lent > span {
+  border-color: #a06cf0;
+}
+
+/* More on the portraits of the party, and who goes with them */
+#arc-party .armor {
+  position: absolute;
+  top: 19px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  color: rgb(12 11 15 / 0.85);
+  font-size: var(--arc-text-2xl);
+  filter: drop-shadow(0 0 1px var(--sb-accent));
+}
+#arc-party .armor > * {
+  grid-area: 1 / 1;
+}
+#arc-party .armor b {
+  color: #fff;
+  font-size: var(--arc-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+#arc-party .held {
+  position: absolute;
+  top: 21px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #6b4bd1;
+  color: #fff;
+  font-size: var(--arc-text-xs);
+  font-weight: bold;
+  line-height: 17px;
+  text-align: center;
+}
+#arc-party .pets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 76px;
+  margin-top: -2px;
+}
+#arc-party .pets .card.pet {
+  width: 34px;
+  height: 38px;
+}
+#arc-party .pets .pet .life {
+  height: 5px;
+}
+#arc-party .pet .cross {
+  font-size: var(--arc-text-xs);
+}
+
+/* Help with a roll */
+#arc-roll .aid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+#arc-roll .aid:empty,
+#arc-roll[data-state] .aid {
+  display: none;
+}
+#arc-roll .aid button {
+  width: auto;
+  height: auto;
+  min-height: 30px;
+  padding: 2px 12px;
+  border-color: var(--line);
+}
+#arc-roll .aid img {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Names that are kept: use one, or delete it */
+#arc-pop .kept,
+.arc-arranged > div {
+  display: flex;
+  gap: 4px;
+}
+#arc-pop .kept [data-use],
+.arc-arranged :is([data-arrange], input) {
+  flex: 1;
+}
+#arc-pop .kept [data-drop] {
+  width: 34px;
+}
+#arc-pop .health input[type="text"] {
+  width: 150px;
+  text-align: left;
+}
+/* The settings window: the rest of it is ARC's */
+.arc-bar-settings .window-content {
+  container-type: inline-size;
+  padding: 0;
+  overflow: hidden;
+}
+/* What a setting is about, on the screen */
+.arc-ui.arc-shown {
+  outline: 3px solid #ffd766;
+  outline-offset: 4px;
+}
+.arc-arranged {
+  display: grid;
+  gap: 6px;
+}
+
+/* The weapon sets, to arrange */
+#arc-pop.arms {
+  width: 330px;
+}
+#arc-pop.arms > header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#arc-pop.arms > header h4 {
+  flex: 1;
+}
+#arc-pop.arms > header button {
+  width: 30px;
+  height: 28px;
+}
+#arc-pop .set-row {
+  display: grid;
+  grid-template-columns: 56px 44px 44px 1fr 34px;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 6px;
+  border: 1px solid transparent;
+  border-radius: var(--arc-round-s);
+}
+#arc-pop .set-row.marked {
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--sb-text) 9%, transparent);
+}
+#arc-pop .hold {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 1px;
+  overflow: hidden;
+}
+#arc-pop .hold img {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+}
+#arc-pop .hold.second img {
+  filter: grayscale(1) brightness(0.45);
+}
+#arc-pop .hold em {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: var(--arc-round-s);
+  background: #c8323c;
+  color: #fff;
+  font-size: var(--arc-text-xs);
+  font-style: normal;
+  font-weight: bold;
+  line-height: 15px;
+}
+#arc-pop .shelf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 56px;
+  max-height: 210px;
+  margin-top: 6px;
+  padding: 5px;
+  overflow-y: auto;
+  border: 1px dashed var(--line);
+  border-radius: var(--arc-round-s);
+}
+
+/* The party at the other side, away while the mouse is, and with raised hands */
+#arc-party.right {
+  right: 330px;
+  left: auto;
+}
+@media (hover: hover) {
+  :is(#arc-party, #arc-strip) {
+    transition: opacity var(--arc-slow) var(--arc-slow);
+  }
+  :is(#arc-party, #arc-strip):not(:hover, :focus-within) {
+    opacity: var(--rest, 1);
+  }
+}
+#arc-party .raised {
+  position: absolute;
+  inset: 22px 0 auto;
+  color: #ffd27a;
+  font-size: var(--arc-text-2xl);
+  text-align: center;
+  text-shadow: 0 0 5px #000;
+}
+/* Who has to answer */
+#arc-waiting {
+  top: 150px;
+  left: 50%;
+  padding: 6px 14px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--arc-round-l);
+  background: var(--panel);
+  box-shadow: var(--arc-lift-2);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#arc-waiting p {
+  margin: 2px 0;
+}
+/* Calendars of dnd5e and of other modules, while a fight goes on */
+body.arc-no-calendar
+  :is(
+    #calendar-hud,
+    #calendaria-hud,
+    #calendaria-mini-cal,
+    #calendaria-timekeeper,
+    #calendaria-sun-dial,
+    #simple-timekeeping
+  ) {
+  display: none !important;
+}
+
+/* What the button under the mouse would spend */
+#arc-bar :is(.pip, .well).spends {
+  border-color: var(--sb-accent);
+  box-shadow: 0 0 0 1px var(--sb-accent);
+}
+/* Arcane Ward, after the Hit Points */
+#arc-bar .hp u {
+  padding: 0 4px;
+  border-radius: var(--arc-round-s);
+  background: #2f6fb8;
+  color: #fff;
+  text-decoration: none;
+}
+/* Who has to answer now */
+.arc-ui .asked {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+  color: #ffd27a;
+  font-size: var(--arc-text-2xl);
+  pointer-events: none;
+}
+.arc-ui .card.critical {
+  box-shadow:
+    inset 0 0 0 3px var(--sb-hp),
+    0 0 8px var(--sb-hp);
+}
+/* Dragged into order */
+#arc-party .card.over {
+  border-top: 4px solid var(--sb-accent);
+}
+#arc-strip .card.over {
+  border-left: 5px solid var(--sb-accent);
+}
+#arc-strip .card.over.after {
+  border-right: 5px solid var(--sb-accent);
+  border-left-width: 2px;
+}
+#arc-party .fold {
+  display: block;
+  width: 64px;
+  height: 18px;
+  margin-bottom: 4px;
+  padding: 0;
+  opacity: 0.55;
+}
+#arc-party .fold:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+#arc-party.folded .fold {
+  width: 40px;
+  height: 34px;
+  opacity: 1;
+}
+#arc-party.folded .cards {
+  display: none;
+}
+#arc-strip .round button {
+  height: auto;
+  padding: 2px 6px;
+  border-color: transparent;
+  background: none;
+}
+#arc-pop .known {
+  margin: 8px 0 0;
+}
+/* Both bars: ours stands above Foundry's. */
+body:not(.arc-bar-hides-hotbar) #arc-bar {
+  bottom: 88px;
+}
+
+/* Pictures of one's own, in the settings */
+.own-picture {
+  display: grid;
+  grid-template-columns: 32px 150px 1fr auto auto auto;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+.own-picture > span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--arc-round-s);
+  background: #26262b;
+}
+.own-picture img {
+  max-width: 28px;
+  max-height: 28px;
+  border: 0;
+}
+.own-picture > span i {
+  color: #efe4cf;
+  font-size: var(--arc-text-l);
+}
+.own-picture.own > span {
+  box-shadow: 0 0 0 2px #e8873a;
+}
+.own-picture input[type="number"] {
+  width: 48px;
+}
+.own-picture button {
+  width: 32px;
+}
+.arc-from-file {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.arc-arranged > div > button:not([data-arrange], [data-do]) {
+  flex: none;
+  width: 34px;
+}
+
+#arc-roll.aside {
+  z-index: 80;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* How high it stands, on the portrait */
+#arc-bar .who .height {
+  position: absolute;
+  inset: 16% 0 auto;
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 6px;
+  border-radius: var(--arc-round-s);
+  background: rgb(0 0 0 / 0.75);
+  color: #fff;
+  font-size: var(--arc-text-s);
+}
+
+/* In a narrow window the chat box and the players go above the bar: see makeRoom in size.mjs. */
+#chat-notifications,
+#players {
+  margin-bottom: var(--arc-lift, 0);
+}
+/* The buttons for who sees a roll stand under the tabs of the sidebar, where the bar does not come. */
+#chat-notifications > #chat-controls {
+  margin-bottom: calc(-1 * var(--arc-lift, 0px));
+}

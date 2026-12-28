@@ -1,0 +1,48 @@
+name: Bug report
+description: Something breaks, stops, or does not happen
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Easier: use **Report a bug** inside the game. It fills in versions, settings and the last steps, without the names of people.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what should have?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it?
+      placeholder: |
+        1. Target a goblin
+        2. Use …
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: On whose screen?
+      options: [The GM's, A player's, Both, I do not know]
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Foundry, dnd5e and ARC. "Report a bug" in the game fills them in for you.
+      placeholder: Foundry 14.371, dnd5e 6.1.2, ARC – UI 0.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report
+      description: From "Report a bug" in the game, or "Copy report" on the card.
+      render: text
+  - type: checkboxes
+    id: others
+    attributes:
+      label: Other modules
+      options:
+        - label: It also happens with only ARC and dnd5e active

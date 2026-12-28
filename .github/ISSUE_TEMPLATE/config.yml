@@ -1,0 +1,12 @@
+# Blank issues have to stay possible: "Report a bug" in the game opens one that is already filled in.
+blank_issues_enabled: true
+contact_links:
+  - name: Playtest guide
+    url: https://github.com/DK4SE/arc-core/blob/main/docs/playtest.md
+    about: What to try, and what we want to hear.
+  - name: Known limitations
+    url: https://github.com/DK4SE/arc-core/blob/main/docs/limitations.md
+    about: What ARC does not do by itself. No need to report these.
+  - name: A rule is carried out wrongly
+    url: https://github.com/DK4SE/arc-core/issues/new/choose
+    about: Rules belong to ARC – CORE.

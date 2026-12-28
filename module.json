@@ -1,0 +1,50 @@
+{
+  "id": "arc-ui",
+  "title": "ARC – UI",
+  "description": "The optional combat interface for ARC – CORE: an action bar you arrange yourself, party portraits and the turn order, in black or in white.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "DK4SE",
+      "url": "https://github.com/DK4SE"
+    }
+  ],
+  "url": "https://github.com/DK4SE/arc-ui",
+  "bugs": "https://github.com/DK4SE/arc-core/issues",
+  "readme": "https://github.com/DK4SE/arc-ui#readme",
+  "changelog": "https://github.com/DK4SE/arc-ui/blob/main/CHANGELOG.md",
+  "license": "https://github.com/DK4SE/arc-ui/blob/main/LICENSE",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.0"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "arc-core",
+        "type": "module",
+        "compatibility": {
+          "minimum": "0.1.0"
+        }
+      }
+    ],
+    "conflicts": [
+      {
+        "id": "swift-combat-bar",
+        "type": "module",
+        "reason": "This module under its old name."
+      }
+    ]
+  },
+  "esmodules": ["scripts/main.mjs"],
+  "styles": ["styles/bar.css", "styles/carved.css"]
+}

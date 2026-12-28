@@ -1,0 +1,590 @@
+/* The name plate, in both looks. */
+#arc-plate {
+  top: 96px;
+  left: 50%;
+  min-width: 260px;
+  max-width: 420px;
+  padding: 6px 14px 8px;
+  border: 1px solid var(--sb-border);
+  border-radius: var(--arc-round-m);
+  background: var(--panel);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+body:not(.arc-strip-on) #arc-plate {
+  top: 12px;
+}
+#arc-plate h3 {
+  margin: 0;
+  border: 0;
+  color: var(--side, var(--sb-text));
+  font-size: var(--arc-text-l);
+  line-height: 1.25;
+}
+#arc-plate p {
+  margin: 3px 0 0;
+  font-size: var(--arc-text-xs);
+}
+#arc-plate .life {
+  position: relative;
+  display: block;
+  height: 9px;
+  margin-top: 4px;
+  border: 1px solid var(--sb-border);
+  overflow: hidden;
+}
+#arc-plate div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: center;
+  margin-top: 5px;
+}
+#arc-plate div:empty {
+  display: none;
+}
+#arc-plate img {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--arc-round-s);
+  background: #2a2a2d;
+}
+/* Light enough to read on a dark panel, dark enough on a light one. */
+#arc-plate.friend {
+  --side: color-mix(in srgb, #4fae5b 60%, var(--sb-text));
+}
+#arc-plate.foe {
+  --side: color-mix(in srgb, #d9483c 60%, var(--sb-text));
+}
+/* ARC's own line for choosing targets goes under both. */
+body.arc-plate-on #arc-banner {
+  top: 92px;
+}
+body.arc-strip-on.arc-plate-on #arc-banner {
+  top: 184px;
+}
+
+/* The carved look */
+.arc-carved .arc-ui {
+  --gild: color-mix(in srgb, var(--sb-border) 65%, var(--sb-accent));
+  --deep: color-mix(in srgb, var(--sb-bg) 78%, #000);
+  --carve:
+    inset 0 0 0 1px var(--deep), inset 0 0 0 2px color-mix(in srgb, var(--gild) 45%, transparent),
+    inset 0 14px 26px rgb(0 0 0 / 0.28);
+}
+.arc-carved #arc-strip,
+.arc-carved #arc-plate,
+.arc-carved #arc-pop {
+  border: 1px solid var(--gild);
+  border-radius: var(--arc-round-s);
+  background:
+    radial-gradient(120% 90% at 50% 0, color-mix(in srgb, var(--sb-accent) 9%, transparent), transparent 70%),
+    var(--panel);
+  box-shadow: var(--carve), var(--arc-lift-2);
+}
+.arc-carved #arc-pop {
+  box-shadow: var(--carve), var(--arc-lift-3);
+}
+.arc-carved .arc-ui :is(h3, h4),
+.arc-carved #arc-strip .round b,
+.arc-carved #arc-bar .end {
+  font-family: "Modesto Condensed", "Modesto", var(--font-h1, serif);
+  letter-spacing: 0.02em;
+}
+.arc-carved #arc-pop h4 {
+  font-size: var(--arc-text-xl);
+}
+
+/* The bar: thin lines, each part in a frame of its own */
+.arc-carved #arc-bar {
+  --thread: color-mix(in srgb, var(--sb-accent) 48%, var(--sb-bg));
+  --ink: color-mix(in srgb, var(--panel) 78%, var(--sb-shade, #000));
+  --disc: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--sb-text) 22%, var(--sb-bg)), var(--sb-bg) 85%);
+}
+.arc-carved #arc-bar .body {
+  gap: 6px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.arc-carved #arc-bar :is(.sets, .deck, .vital) {
+  border: 1px solid var(--thread);
+  border-radius: var(--arc-round-s);
+  background: var(--ink);
+  box-shadow: var(--arc-lift-1), var(--arc-edge);
+}
+
+/* Above the bar: what is left this turn, spell slots, the resources of a class */
+.arc-carved #arc-bar .vital {
+  gap: 10px;
+  padding: 3px 9px;
+}
+.arc-carved #arc-bar :is(.orbs, .wells, .pools) {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.arc-carved #arc-bar :is(.wells, .pools):empty {
+  display: none;
+}
+.arc-carved #arc-bar .pools {
+  padding-left: 9px;
+  border-left: 1px solid var(--thread);
+}
+.arc-carved #arc-bar .orbs .pip {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--arc-round-s);
+}
+.arc-carved #arc-bar .orb {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 35% 28%, #fff8, transparent 45%), var(--kind);
+  transition:
+    transform var(--arc-calm) var(--arc-ease),
+    opacity var(--arc-calm);
+}
+.arc-carved #arc-bar .action .orb {
+  border-radius: 50%;
+}
+.arc-carved #arc-bar .bonus .orb {
+  clip-path: polygon(50% 4%, 100% 94%, 0 94%);
+}
+.arc-carved #arc-bar .reaction .orb {
+  width: 16px;
+  height: 16px;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+/* Spent: a hollow, not only another colour. */
+.arc-carved #arc-bar .pip.spent .orb {
+  background: color-mix(in srgb, var(--sb-text) 45%, var(--sb-bg));
+  transform: scale(0.72);
+}
+.arc-carved #arc-bar .well {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 22px;
+  padding: 0 5px;
+  background: none;
+}
+.arc-carved #arc-bar .well[aria-pressed="true"] {
+  border-color: var(--sb-accent);
+  background: var(--lit);
+}
+.arc-carved #arc-bar .well b {
+  color: var(--sb-accent);
+  font-family: "Modesto Condensed", "Modesto", var(--font-h1, serif);
+  font-size: var(--arc-text-s);
+  font-weight: normal;
+}
+.arc-carved #arc-bar .well span {
+  display: flex;
+  gap: 2px;
+}
+.arc-carved #arc-bar .well em {
+  font-size: var(--arc-text-xs);
+  font-style: normal;
+}
+.arc-carved #arc-bar .well span i {
+  width: 8px;
+  height: 12px;
+  border: 1px solid #8d63d8;
+  border-radius: 1px;
+}
+/* What is spent flares up and is gone; what comes back settles in its place. */
+.arc-carved #arc-bar :is(.well span, .pool) i {
+  position: relative;
+}
+.arc-carved #arc-bar :is(.well span, .pool) i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--full, var(--sb-accent));
+  opacity: 0;
+  transform: scale(2);
+  transition:
+    transform var(--arc-calm) var(--arc-ease),
+    opacity var(--arc-calm);
+}
+.arc-carved #arc-bar :is(.well span, .pool) i.on::before {
+  opacity: 1;
+  transform: none;
+}
+.arc-carved #arc-bar .well {
+  --full: linear-gradient(#b58cf5, #7a4fd0);
+}
+.arc-carved #arc-bar .well.pact span i {
+  border-color: #45b8c4;
+}
+.arc-carved #arc-bar .well.pact {
+  --full: linear-gradient(#8be6ee, #2f97a6);
+}
+/* Cantrips never run out: one open square. */
+.arc-carved #arc-bar .well[data-well="0"]::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid #45c4b4;
+  border-radius: var(--arc-round-s);
+}
+.arc-carved #arc-bar .well[data-well="0"] b {
+  display: none;
+}
+.arc-carved #arc-bar .well.book {
+  color: var(--sb-accent);
+  font-size: var(--arc-text-s);
+}
+#arc-bar .pool {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+#arc-bar .pool img {
+  width: 18px;
+  height: 18px;
+  border-radius: var(--arc-round-s);
+}
+#arc-bar .pool i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--sb-accent);
+  border-radius: 50%;
+}
+#arc-bar .pool em {
+  font-size: var(--arc-text-xs);
+  font-style: normal;
+}
+
+/* The deck */
+.arc-carved #arc-bar .main {
+  gap: 0;
+}
+.arc-carved #arc-bar .deck {
+  gap: 5px;
+  padding: 4px;
+}
+.arc-carved #arc-bar .common button {
+  border-color: transparent;
+  background: none;
+}
+.arc-carved #arc-bar .slot {
+  border-color: color-mix(in srgb, var(--thread) 75%, transparent);
+  border-radius: var(--arc-round-s);
+  background: #0006;
+}
+.arc-carved #arc-bar .slot.empty {
+  border-style: solid;
+  opacity: 0.55;
+}
+.arc-carved #arc-bar .slot:not(.empty):hover {
+  border-color: var(--sb-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--sb-accent) 70%, transparent);
+}
+.arc-carved #arc-bar .slot:hover:not(.empty, .off, .late) img {
+  filter: brightness(1.2);
+}
+.arc-carved #arc-bar .slot.aiming {
+  border-color: var(--sb-accent);
+  box-shadow:
+    inset 0 0 0 2px var(--sb-accent),
+    0 0 10px var(--sb-accent);
+}
+/* What it costs: the same shape as above the bar. */
+.arc-carved #arc-bar .slot .cost {
+  inset: auto auto 2px 2px;
+  width: 11px;
+  height: 11px;
+  background: none;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+.arc-carved #arc-bar .slot .cost::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--kind);
+  clip-path: circle(46%);
+}
+.arc-carved #arc-bar .slot .cost.bonus::before {
+  clip-path: polygon(50% 4%, 100% 94%, 0 94%);
+}
+.arc-carved #arc-bar .slot .cost.reaction::before {
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+
+/* The tabs hang below the frame */
+.arc-carved #arc-bar .top {
+  gap: 5px;
+  justify-content: center;
+  margin-top: 5px;
+}
+.arc-carved #arc-bar nav button {
+  height: 25px;
+  padding: 0 11px;
+  border: 1px solid var(--thread);
+  border-radius: var(--arc-round-full);
+  background: linear-gradient(
+    color-mix(in srgb, var(--sb-border) 42%, var(--sb-bg)),
+    color-mix(in srgb, var(--sb-border) 16%, var(--sb-bg))
+  );
+  font-family: "Modesto Condensed", "Modesto", var(--font-h1, serif);
+  font-size: var(--arc-text-l);
+  font-variant: small-caps;
+  line-height: 1;
+}
+.arc-carved #arc-bar nav button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--sb-accent);
+  color: var(--sb-accent);
+}
+.arc-carved #arc-bar nav .fold {
+  width: 25px;
+  padding: 0;
+  background: radial-gradient(
+    circle at 50% 30%,
+    color-mix(in srgb, var(--sb-hp) 92%, #fff),
+    color-mix(in srgb, var(--sb-hp) 60%, #000)
+  );
+}
+.arc-carved #arc-bar nav .fold i {
+  margin: 0;
+  color: #fff;
+}
+/* Only a glass until it is wanted. */
+.arc-carved #arc-bar .find {
+  flex: none;
+  width: 25px;
+  min-width: 0;
+  height: 25px;
+  padding: 0 6px;
+  border: 1px solid var(--thread);
+  border-radius: var(--arc-round-full);
+  background: var(--ink);
+  opacity: 1;
+  overflow: hidden;
+  cursor: pointer;
+}
+.arc-carved #arc-bar .find:is(:focus-within, :has(input:not(:placeholder-shown))) {
+  width: 150px;
+}
+.arc-carved #arc-bar .find i {
+  flex: none;
+  font-size: var(--arc-text-xs);
+}
+.arc-carved #arc-bar .find input {
+  height: 20px;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+
+/* The portrait: what is lost rises from below */
+.arc-carved #arc-bar .who {
+  align-items: center;
+  width: 136px;
+}
+.arc-carved #arc-bar .who .spare {
+  bottom: 6px;
+}
+.arc-carved #arc-bar .who .face {
+  position: relative;
+  flex: none;
+  width: 134px;
+  height: 134px;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  /* Temporary Hit Points in blue around it. */
+  background: conic-gradient(#6bbcf2 var(--extra, 0%), var(--sb-accent) 0);
+  box-shadow:
+    0 0 0 1px #000,
+    var(--arc-lift-2);
+}
+.arc-carved #arc-bar .who .face img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #0b0b0c;
+}
+/* Bright at once, then dark: the part between the two is what the last blow took. */
+.arc-carved #arc-bar .blood {
+  position: absolute;
+  display: block;
+  inset: 3px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.arc-carved #arc-bar .blood i {
+  position: absolute;
+  inset: 0;
+  background: rgb(112 8 10 / 0.8);
+  transform: translateY(calc(var(--at) * 100%));
+  transition: transform var(--arc-slow) ease-in-out var(--arc-slow);
+}
+.arc-carved #arc-bar .blood i:first-child {
+  background: rgb(255 92 60 / 0.55);
+  transition: transform var(--arc-calm) var(--arc-ease);
+}
+.arc-carved #arc-bar .blood.mended i {
+  transition: transform var(--arc-calm) var(--arc-ease);
+}
+.arc-carved #arc-bar .who .hp {
+  z-index: 1;
+  width: 96px;
+  height: 28px;
+  margin-top: -42px;
+  margin-bottom: 10px;
+  border: 0;
+  background: none;
+}
+.arc-carved #arc-bar .who .hp > :is(.lost, .left) {
+  display: none;
+}
+.arc-carved #arc-bar .who .hp b {
+  font-family: "Modesto Condensed", "Modesto", var(--font-h1, serif);
+  font-size: var(--arc-text-2xl);
+  font-weight: normal;
+  text-shadow:
+    0 0 4px #000,
+    0 1px 3px #000,
+    0 0 8px #000;
+}
+.arc-carved #arc-bar .who .hp:hover b {
+  color: var(--sb-accent);
+}
+.arc-carved #arc-bar .who .face.down img {
+  filter: grayscale(1) brightness(0.55);
+}
+.arc-carved #arc-bar .who .death {
+  inset: 30px 24px auto;
+}
+.arc-carved #arc-bar .side button {
+  width: 36px;
+  height: 36px;
+  border-color: var(--thread);
+  background: var(--disc);
+  color: var(--sb-accent);
+  font-size: var(--arc-text-l);
+}
+.arc-carved #arc-bar .tune button {
+  width: 20px;
+  height: 20px;
+  border-color: color-mix(in srgb, var(--sb-text) 55%, transparent);
+  background: var(--ink);
+  font-size: var(--arc-text-xs);
+}
+
+/* The round button: End Turn with the movement left around it, or Rest */
+.arc-carved #arc-bar .finish {
+  margin-left: 12px;
+}
+.arc-carved #arc-bar .end {
+  width: 104px;
+  height: 104px;
+  padding: 8px;
+  background: conic-gradient(var(--sb-accent) var(--left, 100%), var(--sb-border) 0);
+  isolation: isolate;
+  box-shadow:
+    0 0 0 1px #000,
+    var(--arc-lift-2);
+  color: var(--sb-text);
+  font-size: var(--arc-text-xl);
+  font-variant: small-caps;
+  font-weight: normal;
+  line-height: 1;
+}
+/* The disc inside the ring. */
+.arc-carved #arc-bar .end::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--disc);
+}
+.arc-carved #arc-bar .end small {
+  font-family: var(--font-primary, sans-serif);
+  font-size: var(--arc-text-xs);
+  font-variant: normal;
+  letter-spacing: 0;
+}
+.arc-carved #arc-bar .end:disabled {
+  background: var(--sb-border);
+  font-size: var(--arc-text-l);
+  opacity: 0.9;
+}
+.arc-carved #arc-bar .end.rest {
+  gap: 5px;
+  background: var(--sb-accent);
+}
+.arc-carved #arc-bar .end.rest i {
+  color: var(--sb-accent);
+  font-size: var(--arc-text-2xl);
+}
+
+/* Portraits */
+.arc-carved .arc-ui .card {
+  border-width: 1px;
+  border-color: var(--gild);
+  border-radius: var(--arc-round-s);
+  box-shadow: var(--arc-lift-1);
+}
+.arc-carved #arc-strip {
+  gap: 10px;
+  padding: 7px 16px;
+}
+.arc-carved #arc-strip .card {
+  border-top: 4px solid var(--team, var(--gild));
+}
+.arc-carved #arc-strip .friend {
+  --team: #4d9a55;
+}
+.arc-carved #arc-strip .foe {
+  --team: #c2483d;
+}
+.arc-carved #arc-strip .card.turn {
+  border: 2px solid var(--sb-accent);
+  border-top: 5px solid var(--team, var(--sb-accent));
+  box-shadow: 0 0 10px var(--sb-accent);
+}
+.arc-carved #arc-party .card {
+  width: 76px;
+  height: 92px;
+}
+.arc-carved #arc-party .card .life {
+  height: 9px;
+  border-top: 1px solid var(--gild);
+}
+.arc-carved #arc-party .card .marks {
+  bottom: auto;
+}
+.arc-carved #arc-party .card .count {
+  bottom: 9px;
+  font-size: var(--arc-text-m);
+}
+.arc-carved #arc-party .card:is(.mine, .turn) {
+  border: 2px solid var(--sb-accent);
+}
+
+/* Foundry's own buttons around a token, in the same colours. Their places and sizes stay. */
+.arc-carved #token-hud .control-icon {
+  border: 1px solid var(--sb-border);
+  border-radius: var(--arc-round-s);
+  background: color-mix(in srgb, var(--sb-bg) 92%, transparent);
+  color: var(--sb-text);
+}
+.arc-carved #token-hud .control-icon:is(:hover, .active) {
+  border-color: var(--sb-accent);
+  box-shadow: 0 0 10px var(--sb-accent);
+}
+.arc-carved #token-hud .attribute input {
+  border-color: var(--sb-border);
+  background: color-mix(in srgb, var(--sb-bg) 92%, transparent);
+  color: var(--sb-text);
+}
